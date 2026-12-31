@@ -164,10 +164,10 @@
             <button onclick="resetDemoData()" class="w-full py-2 px-3 rounded-lg bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 border border-emerald-700/40 transition flex items-center justify-center gap-2 text-[11px] font-medium">
                 <i class="fa-solid fa-rotate-right"></i> Reset Data Contoh
             </button>
-            <p class="text-center mt-2.5 text-[10px] text-emerald-400/80 flex items-center justify-center gap-1.5">
+            <button id="cloud-status-btn" onclick="showCloudDiagnostics()" class="w-full mt-2.5 text-[10px] text-emerald-300/90 hover:text-white flex items-center justify-center gap-1.5 py-1 rounded-lg hover:bg-emerald-900/50 transition" title="Klik untuk melihat detail status cloud">
                 <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
                 <span id="cloud-status">Menyambungkan cloud...</span>
-            </p>
+            </button>
         </div>
     </aside>
 
@@ -759,18 +759,31 @@
         };
 
         let fdb = null;
+        let lastCloudError = '';
+        let cloudConnected = false;
+
         try {
             const app = initializeApp(firebaseConfig);
             fdb = getFirestore(app);
         } catch (err) {
+            lastCloudError = err?.message || String(err);
             console.error("Gagal inisialisasi Firebase Tahfidzku:", err);
         }
 
-        function setCloudStatus(online, text) {
+        function setCloudStatus(online, text, errMsg = '') {
+            cloudConnected = online;
+            if (errMsg) lastCloudError = errMsg;
             const dot = document.getElementById('cloud-dot');
             const label = document.getElementById('cloud-status');
-            if (dot) dot.className = `w-2 h-2 rounded-full inline-block ${online ? 'bg-emerald-400' : 'bg-amber-400'}`;
+            if (dot) dot.className = `w-2 h-2 rounded-full inline-block ${online ? 'bg-emerald-400' : 'bg-rose-400'}`;
             if (label) label.textContent = text;
+        }
+
+        function showCloudDiagnostics() {
+            const msg = cloudConnected
+                ? `Terhubung ke Firestore (${firebaseConfig.projectId}) • Dokumen: tahfidzku/main_data`
+                : `Belum tersambung ke Firestore. Detail: ${lastCloudError || 'Periksa koneksi internet atau Firestore Rules.'}`;
+            showToast(msg, cloudConnected ? 'success' : 'error');
         }
 
         const STORAGE_KEY = 'albayan_tahfidz_db_v2';
@@ -850,7 +863,10 @@
             if (fdb) {
                 setDoc(doc(fdb, 'tahfidzku', 'brand_settings'), { payload })
                     .then(() => setCloudStatus(true, 'Tersinkronisasi ke cloud'))
-                    .catch(err => console.warn('Gagal simpan brand ke cloud:', err));
+                    .catch(err => {
+                        console.warn('Gagal simpan brand ke cloud:', err);
+                        setCloudStatus(false, 'Gagal simpan cloud', err?.message || String(err));
+                    });
             }
             applyBrand(); closeBrandModal(); showToast('Logo & nama aplikasi berhasil diperbarui!');
         }
@@ -914,17 +930,30 @@
                     .then(() => setCloudStatus(true, 'Tersinkronisasi ke cloud'))
                     .catch(err => {
                         console.warn('Gagal simpan ke Firestore:', err);
-                        setCloudStatus(false, 'Mode offline (lokal)');
+                        setCloudStatus(false, 'Gagal simpan cloud', err?.message || String(err));
                     });
             }
         }
 
         async function loadFromCloud() {
-            if (!fdb || !navigator.onLine) { setCloudStatus(false, 'Mode offline (lokal)'); return; }
+            if (!fdb || !navigator.onLine) {
+                setCloudStatus(false, 'Mode offline (lokal)', 'Browser sedang offline.');
+                return;
+            }
             try {
-                // Dengarkan perubahan data utama secara real-time di semua perangkat/akun
-                onSnapshot(doc(fdb, 'tahfidzku', 'main_data'), (dataSnap) => {
-                    if (dataSnap.exists() && dataSnap.data().payload) {
+                const mainRef = doc(fdb, 'tahfidzku', 'main_data');
+                const snap = await getDoc(mainRef);
+                if (snap.exists() && snap.data()?.payload) {
+                    db = snap.data().payload;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+                    refreshAllViews();
+                } else {
+                    await setDoc(mainRef, { payload: db });
+                }
+                setCloudStatus(true, 'Tersinkronisasi ke cloud');
+
+                onSnapshot(mainRef, (dataSnap) => {
+                    if (dataSnap.exists() && dataSnap.data()?.payload) {
                         db = dataSnap.data().payload;
                         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
                         refreshAllViews();
@@ -932,19 +961,18 @@
                     setCloudStatus(true, 'Tersinkronisasi ke cloud');
                 }, (err) => {
                     console.warn('Sinkronisasi real-time terkendala:', err?.message || err);
-                    setCloudStatus(false, 'Mode offline (lokal)');
+                    setCloudStatus(false, 'Gagal sync cloud', err?.message || String(err));
                 });
 
-                // Dengarkan perubahan logo & nama aplikasi secara real-time
                 onSnapshot(doc(fdb, 'tahfidzku', 'brand_settings'), (brandSnap) => {
-                    if (brandSnap.exists() && brandSnap.data().payload) {
+                    if (brandSnap.exists() && brandSnap.data()?.payload) {
                         localStorage.setItem(BRAND_STORAGE_KEY, JSON.stringify(brandSnap.data().payload));
                         applyBrand();
                     }
                 });
             } catch (err) {
-                console.warn('Sinkronisasi cloud dilewati:', err?.message || err);
-                setCloudStatus(false, 'Mode offline (lokal)');
+                console.warn('Sinkronisasi cloud gagal:', err?.message || err);
+                setCloudStatus(false, 'Gagal sync cloud', err?.message || String(err));
             }
         }
 
@@ -975,7 +1003,7 @@
             toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${bg}`;
             toast.innerHTML = `<i class="fa-solid ${type === 'info' ? 'fa-circle-info' : (type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check')}"></i><span>${message}</span>`;
             container.appendChild(toast);
-            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(20px)'; setTimeout(() => toast.remove(), 300); }, 2600);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(20px)'; setTimeout(() => toast.remove(), 300); }, 3200);
         }
 
         function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); document.getElementById('sidebar-overlay').classList.toggle('hidden'); }
@@ -1365,9 +1393,8 @@
 
         function refreshAllViews() { renderDashboard(); filterMuridSelect(); renderPenilaianTable(); renderGuruEvalSection(); renderKelulusanSection(); renderMuridTable(); renderGuruTable(); renderSkalaView(); }
 
-        // Ekspos semua fungsi ke window agar atribut onclick/onchange/onsubmit tetap jalan di type="module"
         Object.assign(window, {
-            toggleSidebar, switchRole, navigate, resetDemoData,
+            toggleSidebar, switchRole, navigate, resetDemoData, showCloudDiagnostics,
             openBrandModal, closeBrandModal, saveBrandSettings, handleBrandLogoUpload, clearBrandLogo,
             openAdminLoginModal, closeAdminLoginModal, handleAdminLogin,
             openGuruLoginModal, closeGuruLoginModal, handleGuruLogin,
@@ -1383,7 +1410,6 @@
             previewKelulusanNilai, submitKelulusan, deleteKelulusan
         });
 
-        // Init saat window siap
         const today = getTodayStr();
         ['pen-tanggal', 'ag-tanggal', 'eg-tanggal', 'kel-tanggal'].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
         const bulanEl = document.getElementById('rekap-ag-bulan'); if (bulanEl) bulanEl.value = today.slice(0, 7);
