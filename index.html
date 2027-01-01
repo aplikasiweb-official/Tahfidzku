@@ -62,6 +62,8 @@
             .page-break { page-break-before: always; }
         }
         .print-only { display: none; }
+        .kop-serif { font-family: "Times New Roman", Times, serif !important; }
+        .kop-logo-blend { mix-blend-mode: multiply; }
         @keyframes splashProgress { 0% { width: 0%; } 100% { width: 100%; } }
         .animate-splash-bar { animation: splashProgress 3.5s ease-out forwards; }
     </style>
@@ -440,17 +442,29 @@
 
             <!-- 5. LAPORAN & PENINGKATAN -->
             <section id="view-laporan" class="page-view hidden space-y-6 fade-in">
-                <div class="print-only pb-3 mb-5 border-b-[3px] border-double border-slate-900">
+                <div id="kop-surat-container" class="print-only kop-serif pb-3 mb-5 border-b-[3px] border-double border-slate-900">
                     <div class="flex items-center justify-between gap-4">
-                        <img src="images.png" onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Logo_Kementerian_Agama_Republik_Indonesia.png/240px-Logo_Kementerian_Agama_Republik_Indonesia.png';" alt="Logo Kemenag" class="w-20 h-20 object-contain shrink-0">
+                        <img id="kop-logo-left-img" src="images.png" onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Logo_Kementerian_Agama_Republik_Indonesia.png/240px-Logo_Kementerian_Agama_Republik_Indonesia.png';" alt="Logo Kiri" class="w-20 h-20 object-contain shrink-0 kop-logo-blend">
                         <div class="flex-1 text-center leading-tight">
-                            <p class="text-[11px] font-bold tracking-wider uppercase text-slate-900">MAJELIS PENDIDIKAN DASAR DAN MENENGAH</p>
-                            <h2 class="font-display font-extrabold text-base sm:text-lg text-slate-950 uppercase mt-0.5">MADRASAH TSANAWIYAH MU’ALLIMIN MUHAMMADIYAH ALABIO</h2>
-                            <p class="text-[10px] font-bold text-slate-800 mt-1">TERAKREDITASI. A &nbsp;&nbsp; NPSN. 30315416 &nbsp;&nbsp; NSM. 121263080010</p>
-                            <p class="text-[10px] text-slate-700 mt-0.5">Alamat : Jl. Polder RT 01 No. 11 Pandulangan Alabio, Kab HSU. Prov KALSEL 71455</p>
-                            <p class="text-[10px] text-slate-700">Email : mualliminmuhammadiyah.mts@gmail.com</p>
+                            <p id="kop-line-1" class="text-[11px] font-bold tracking-wider uppercase text-slate-900">MAJELIS PENDIDIKAN DASAR DAN MENENGAH</p>
+                            <h2 id="kop-line-2" class="font-bold text-[12px] sm:text-[14px] text-slate-950 uppercase mt-0.5 whitespace-nowrap">MADRASAH TSANAWIYAH MU’ALLIMIN MUHAMMADIYAH ALABIO</h2>
+                            <p id="kop-line-3" class="text-[10px] font-bold text-slate-800 mt-1">TERAKREDITASI. A    NPSN. 30315416    NSM. 121263080010</p>
+                            <p id="kop-line-4" class="text-[10px] text-slate-700 mt-0.5">Alamat : Jl. Polder RT 01 No. 11 Pandulangan Alabio, Kab HSU. Prov KALSEL 71455</p>
+                            <p id="kop-line-5" class="text-[10px] text-slate-700">Email : mualliminmuhammadiyah.mts@gmail.com</p>
                         </div>
-                        <img src="mts.jpg" onerror="this.onerror=null;this.src='https://placehold.co/160x160/ecfdf5/065f46?text=LOGO';" alt="Logo Sekolah" class="w-20 h-20 object-contain shrink-0">
+                        <img id="kop-logo-right-img" src="mts.jpg" onerror="this.onerror=null;this.src='https://placehold.co/160x160/ecfdf5/065f46?text=LOGO';" alt="Logo Kanan" class="w-20 h-20 object-contain shrink-0 kop-logo-blend">
+                    </div>
+                </div>
+                <div class="no-print bg-white rounded-2xl p-5 border border-slate-200/70 shadow-sm card-shadow flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Periode</label><select id="lap-periode" onchange="renderLaporan()" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white outline-none"><option value="harian">7 Hari Terakhir</option><option value="bulanan" selected>Bulanan (30 Hari)</option><option value="semester">Per Semester (6 Bulan)</option><option value="tahunan">Tahunan (1 Tahun)</option></select></div>
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Cakupan</label><select id="lap-cakupan" onchange="toggleLaporanMuridSelect(); renderLaporan();" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white outline-none"><option value="semua">Semua Murid / Per Kelas</option><option value="per-anak">Laporan Per Anak</option></select></div>
+                        <div id="lap-kelas-wrap"><label class="block text-xs font-semibold text-slate-700 mb-1">Filter Kelas</label><select id="lap-kelas" onchange="renderLaporan()" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white outline-none"><option value="Semua">Semua Kelas</option><option value="Tahfidz">Tahfidz</option><option value="Tahsin">Tahsin</option><option value="Iqro'">Iqro'</option></select></div>
+                        <div id="lap-murid-wrap" class="hidden"><label class="block text-xs font-semibold text-slate-700 mb-1">Ketik Nama Murid</label><input type="text" id="lap-murid-input" list="lap-murid-list" oninput="renderLaporan()" placeholder="Ketik nama murid..." class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none"><datalist id="lap-murid-list"></datalist></div>
+                    </div>
+                    <div class="admin-only flex items-center gap-2 shrink-0">
+                        <button onclick="openKopPreviewModal()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-2"><i class="fa-solid fa-eye"></i> Pratinjau & Atur Kop</button>
+                        <button onclick="window.print()" class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-2"><i class="fa-solid fa-print"></i> Cetak Langsung</button>
                     </div>
                 </div>
                 <div class="no-print bg-white rounded-2xl p-5 border border-slate-200/70 shadow-sm card-shadow flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -809,6 +823,67 @@
         </div>
     </div>
 
+    <!-- Modal Pratinjau Cetak & Pengaturan Kop Surat Resmi (Times New Roman) -->
+    <div id="modal-kop-preview" class="no-print fixed inset-0 z-[130] hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3 sm:p-6">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-hidden flex flex-col fade-in">
+            <div class="px-5 py-4 bg-emerald-950 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-base">Pratinjau Cetak & Atur Kop Surat Resmi</h3>
+                    <p class="text-[11px] text-emerald-300">Font kop otomatis Times New Roman • Logo menyatu dengan latar putih</p>
+                </div>
+                <button type="button" onclick="closeKopPreviewModal()" class="text-emerald-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-5 bg-slate-100">
+                <!-- Preview Kertas A4 -->
+                <div class="bg-white shadow-md rounded-xl p-6 sm:p-8 border border-slate-200">
+                    <div class="kop-serif pb-3 mb-4 border-b-[3px] border-double border-slate-900">
+                        <div class="flex items-center justify-between gap-4">
+                            <img id="prev-kop-logo-left" src="images.png" onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Logo_Kementerian_Agama_Republik_Indonesia.png/240px-Logo_Kementerian_Agama_Republik_Indonesia.png';" alt="Logo Kiri" class="w-20 h-20 object-contain shrink-0 kop-logo-blend">
+                            <div class="flex-1 text-center leading-tight">
+                                <p id="prev-kop-line-1" class="text-[11px] font-bold tracking-wider uppercase text-slate-900"></p>
+                                <h2 id="prev-kop-line-2" class="font-bold text-[12px] sm:text-[14px] text-slate-950 uppercase mt-0.5 whitespace-nowrap"></h2>
+                                <p id="prev-kop-line-3" class="text-[10px] font-bold text-slate-800 mt-1"></p>
+                                <p id="prev-kop-line-4" class="text-[10px] text-slate-700 mt-0.5"></p>
+                                <p id="prev-kop-line-5" class="text-[10px] text-slate-700"></p>
+                            </div>
+                            <img id="prev-kop-logo-right" src="mts.jpg" onerror="this.onerror=null;this.src='https://placehold.co/160x160/ecfdf5/065f46?text=LOGO';" alt="Logo Kanan" class="w-20 h-20 object-contain shrink-0 kop-logo-blend">
+                        </div>
+                    </div>
+                    <div id="prev-laporan-summary" class="text-xs text-slate-600 space-y-1 text-center py-2">
+                        <p class="font-bold text-slate-800 uppercase">Pratinjau Dokumen Laporan</p>
+                        <p>Isi grafik dan tabel laporan di halaman sebelumnya akan langsung dicetak tepat di bawah kop surat ini.</p>
+                    </div>
+                </div>
+
+                <!-- Form Editor Kop Manual & Upload Logo -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Logo Kiri (Kemenag)</label>
+                            <input type="file" accept="image/*" onchange="handleKopLogoUpload(event, 'left')" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Logo Kanan (Sekolah)</label>
+                            <input type="file" accept="image/*" onchange="handleKopLogoUpload(event, 'right')" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
+                        </div>
+                    </div>
+                    <div class="space-y-2.5">
+                        <div><label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Baris 1 (Instansi/Majelis)</label><input type="text" id="input-kop-line-1" oninput="syncKopPreview()" class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg kop-serif"></div>
+                        <div><label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Baris 2 (Nama Sekolah/Madrasah)</label><input type="text" id="input-kop-line-2" oninput="syncKopPreview()" class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg kop-serif font-bold"></div>
+                        <div><label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Baris 3 (Akreditasi / NPSN / NSM)</label><input type="text" id="input-kop-line-3" oninput="syncKopPreview()" class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg kop-serif"></div>
+                        <div><label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Baris 4 (Alamat)</label><input type="text" id="input-kop-line-4" oninput="syncKopPreview()" class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg kop-serif"></div>
+                        <div><label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Baris 5 (Email / Kontak)</label><input type="text" id="input-kop-line-5" oninput="syncKopPreview()" class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg kop-serif"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
+                <button type="button" onclick="saveKopSettings()" class="px-4 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl transition"><i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Kop</button>
+                <button type="button" onclick="closeKopPreviewModal()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Tutup</button>
+                <button type="button" onclick="saveKopSettings(); closeKopPreviewModal(); setTimeout(() => window.print(), 200);" class="px-5 py-2 text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl shadow-sm transition"><i class="fa-solid fa-print mr-1"></i> Cetak Sekarang</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== SCRIPT UTAMA + FIREBASE TAHFIDZKU ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -855,6 +930,16 @@
 
         const STORAGE_KEY = 'albayan_tahfidz_db_v2';
         const BRAND_STORAGE_KEY = 'albayan_brand_settings_v1';
+        const KOP_STORAGE_KEY = 'albayan_kop_settings_v1';
+        const DEFAULT_KOP = {
+            line1: 'MAJELIS PENDIDIKAN DASAR DAN MENENGAH',
+            line2: 'MADRASAH TSANAWIYAH MU’ALLIMIN MUHAMMADIYAH ALABIO',
+            line3: 'TERAKREDITASI. A    NPSN. 30315416    NSM. 121263080010',
+            line4: 'Alamat : Jl. Polder RT 01 No. 11 Pandulangan Alabio, Kab HSU. Prov KALSEL 71455',
+            line5: 'Email : mualliminmuhammadiyah.mts@gmail.com',
+            logoLeft: '',
+            logoRight: ''
+        };
         const ADMIN_CREDENTIALS = { nama: 'Siti Humaira', sandi: '170821' };
         const GURU_CREDENTIALS = { username: 'Tahfidzku', sandi: '30114' };
         let isAdminAuthenticated = false;
@@ -891,10 +976,80 @@
             setText('greeting-title', `Selamat Datang di ${b.name}`);
         }
 
-        function handleBrandLogoUpload(e) {
+        function loadKop() {
+            try { const raw = localStorage.getItem(KOP_STORAGE_KEY); if (raw) return { ...DEFAULT_KOP, ...JSON.parse(raw) }; } catch (e) {}
+            return { ...DEFAULT_KOP };
+        }
+        function applyKop() {
+            const k = loadKop();
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById(`kop-line-${i}`);
+                if (el) el.textContent = k[`line${i}`] || '';
+            }
+            if (k.logoLeft) { const l = document.getElementById('kop-logo-left-img'); if (l) l.src = k.logoLeft; }
+            if (k.logoRight) { const r = document.getElementById('kop-logo-right-img'); if (r) r.src = k.logoRight; }
+        }
+        function openKopPreviewModal() {
+            const k = loadKop();
+            for (let i = 1; i <= 5; i++) {
+                const inp = document.getElementById(`input-kop-line-${i}`);
+                if (inp) inp.value = k[`line${i}`] || '';
+            }
+            if (k.logoLeft) document.getElementById('prev-kop-logo-left').src = k.logoLeft;
+            if (k.logoRight) document.getElementById('prev-kop-logo-right').src = k.logoRight;
+            syncKopPreview();
+            const m = document.getElementById('modal-kop-preview');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeKopPreviewModal() {
+            const m = document.getElementById('modal-kop-preview');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function syncKopPreview() {
+            for (let i = 1; i <= 5; i++) {
+                const inp = document.getElementById(`input-kop-line-${i}`);
+                const prev = document.getElementById(`prev-kop-line-${i}`);
+                if (inp && prev) prev.textContent = inp.value;
+            }
+        }
+        function handleKopLogoUpload(e, side) {
             const file = e.target.files && e.target.files[0]; if (!file) return;
             const reader = new FileReader();
-            reader.onload = (ev) => { document.getElementById('brand-input-logo-url').value = ev.target.result; };
+            reader.onload = (ev) => {
+                const dataUrl = ev.target.result;
+                if (side === 'left') {
+                    document.getElementById('prev-kop-logo-left').src = dataUrl;
+                    document.getElementById('kop-logo-left-img').src = dataUrl;
+                    const k = loadKop(); k.logoLeft = dataUrl; localStorage.setItem(KOP_STORAGE_KEY, JSON.stringify(k));
+                } else {
+                    document.getElementById('prev-kop-logo-right').src = dataUrl;
+                    document.getElementById('kop-logo-right-img').src = dataUrl;
+                    const k = loadKop(); k.logoRight = dataUrl; localStorage.setItem(KOP_STORAGE_KEY, JSON.stringify(k));
+                }
+                showToast('Logo kop berhasil diunggah dan menyatu dengan latar!');
+            };
+            reader.readAsDataURL(file);
+        }
+        function saveKopSettings() {
+            const k = loadKop();
+            for (let i = 1; i <= 5; i++) {
+                const inp = document.getElementById(`input-kop-line-${i}`);
+                if (inp) k[`line${i}`] = inp.value;
+            }
+            localStorage.setItem(KOP_STORAGE_KEY, JSON.stringify(k));
+            applyKop();
+            showToast('Pengaturan kop surat berhasil disimpan!');
+        }
+
+        function handleBrandLogoUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const urlInput = document.getElementById('brand-input-logo-url');
+                if (urlInput) urlInput.value = ev.target.result;
+                showToast('Logo berhasil dimuat! Klik Simpan Perubahan.');
+            };
             reader.readAsDataURL(file);
         }
 
@@ -1498,6 +1653,7 @@
         Object.assign(window, {
             toggleSidebar, switchRole, navigate, resetDemoData, showCloudDiagnostics,
             openBrandModal, closeBrandModal, saveBrandSettings, handleBrandLogoUpload, clearBrandLogo,
+            openKopPreviewModal, closeKopPreviewModal, syncKopPreview, handleKopLogoUpload, saveKopSettings,
             openAdminLoginModal, closeAdminLoginModal, handleAdminLogin,
             openGuruLoginModal, closeGuruLoginModal, handleGuruLogin,
             filterMuridSelect, toggleNilaiFields, syncRangeVal, submitPenilaian, deletePenilaian,
@@ -1520,6 +1676,7 @@
 
         switchRole('wali');
         applyBrand();
+        applyKop();
         updatePreviewRata();
         renderSkalaView();
         navigate('dashboard');
