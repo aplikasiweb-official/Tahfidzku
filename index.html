@@ -546,6 +546,61 @@
                     <h3 class="font-display font-bold text-slate-800 text-lg">Standar Skala & Rubrik Penilaian Objektif</h3>
                     <p class="text-xs text-slate-500 mt-1">Acuan bersama bagi seluruh guru agar penilaian adil, konsisten, dan transparan bagi wali murid.</p>
                 </div>
+
+                <!-- Acuan Penilaian Khusus per Program (Tahfidz, Tahsin, Iqro') -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-2xl p-5 border border-emerald-200/80 shadow-sm card-shadow space-y-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-book-quran"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-emerald-950 text-sm">Acuan Kelas Tahfidz</h4>
+                                <p class="text-[11px] text-emerald-700">Fokus: Kekuatan hafalan & kelancaran</p>
+                            </div>
+                        </div>
+                        <ul class="space-y-2 text-xs text-slate-600 leading-relaxed">
+                            <li class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100"><strong class="text-emerald-900">Kelancaran:</strong> Mengalir tanpa melihat mushaf. Salah lupa/terhenti potong 2–3 poin; dibantu guru potong 3–5 poin.</li>
+                            <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-slate-800">Makharijul Huruf:</strong> Ketepatan keluarnya huruf dan sifatnya saat menyetor hafalan. Salah ringan potong 1–2 poin.</li>
+                            <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-slate-800">Tajwid:</strong> Konsistensi mad, ghunnah, qalqalah, dan ikhfa dalam hafalan. Salah ringan potong 1–2 poin.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-teal-200/80 shadow-sm card-shadow space-y-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-microphone-lines"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-teal-950 text-sm">Acuan Kelas Tahsin</h4>
+                                <p class="text-[11px] text-teal-700">Fokus: Ketepatan bacaan & tajwid</p>
+                            </div>
+                        </div>
+                        <ul class="space-y-2 text-xs text-slate-600 leading-relaxed">
+                            <li class="p-2.5 rounded-xl bg-teal-50/70 border border-teal-100"><strong class="text-teal-900">Tajwid (Utama):</strong> Ketepatan panjang-pendek mad, dengung (ghunnah), nun/mim mati, & waqaf. Salah potong 2–3 poin.</li>
+                            <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-slate-800">Makharijul Huruf:</strong> Membedakan huruf yang mirip (س/ش/ص, ح/هـ/خ, dll) secara jelas dan tartil.</li>
+                            <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-slate-800">Kelancaran:</strong> Tempo bacaan stabil, tidak terburu-buru, dan jeda waqaf-ibtida' tepat.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-amber-200/80 shadow-sm card-shadow space-y-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-book-open"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-amber-950 text-sm">Acuan Kelas Iqro'</h4>
+                                <p class="text-[11px] text-amber-700">Fokus: Huruf hijaiyah, harakat & sambung</p>
+                            </div>
+                        </div>
+                        <ul class="space-y-2 text-xs text-slate-600 leading-relaxed">
+                            <li class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100"><strong class="text-amber-900">Kelancaran (Utama):</strong> Membaca langsung tanpa mengeja berulang. Salah baca huruf/harakat potong 2–3 poin.</li>
+                            <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-slate-800">Makharijul Huruf:</strong> Pengenalan bentuk dan pengucapan dasar huruf hijaiyah sesuai jilid yang ditempuh.</li>
+                            <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-slate-800">Tajwid Dasar:</strong> Membedakan bacaan pendek vs panjang (mad thabi'i), tanwin, sukun, & tasydid.</li>
+                        </ul>
+                    </div>
+                </div>
+
                 <div id="skala-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                 <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-sm card-shadow space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1309,12 +1364,48 @@
             const el = document.getElementById('skala-angka-table'); if (!el) return;
             const fg = document.getElementById('filter-skala-grade')?.value || 'Semua', fa = (document.getElementById('filter-skala-angka')?.value || '').trim();
             const clsMap = { A: 'bg-emerald-100 text-emerald-800', B: 'bg-teal-100 text-teal-800', C: 'bg-blue-100 text-blue-800', D: 'bg-amber-100 text-amber-800', E: 'bg-rose-100 text-rose-800' };
+
+            const getDetailPenjelasan = (n) => {
+                const tepatMap = {
+                    100: 'Sempurna: Tidak ada kesalahan pada kelancaran, makhraj, maupun tajwid.',
+                    99: 'Salah 1 kali sangat ringan pada makhraj huruf (kurang tegas sedikit, langsung benar).',
+                    98: 'Salah 1 kali ringan pada tajwid (panjang-pendek mad/ghunnah) atau 2 kali sangat ringan.',
+                    97: 'Salah 1 kali pada kelancaran (jeda ragu sesaat) atau 1 kesalahan makhraj + 1 tajwid.',
+                    96: 'Salah 2 kali ringan pada makhraj/tajwid (contoh: dengung kurang lama atau sifat huruf).',
+                    95: 'Salah 2 kali ringan pada tajwid dan/atau 1 kali ragu ringan pada kelancaran.',
+                    94: 'Salah 2 kali pada makhraj + 1 kali ringan pada kelancaran/tajwid.',
+                    93: 'Salah 3 kali ringan tersebar pada makhraj, tajwid, atau tempo bacaan.',
+                    92: 'Salah 3 kali ringan (dominan pada mad/ghunnah) atau 1 kali salah baca namun langsung dikoreksi sendiri.',
+                    91: 'Salah 3–4 kali ringan pada makhraj/tajwid, kelancaran tetap sangat baik.',
+                    90: 'Batas bawah Mumtaz: 2–4 kesalahan sangat ringan, bacaan tetap mengalir lancar dan mandiri.'
+                };
+                if (tepatMap[n]) return tepatMap[n];
+
+                const err = 100 - n;
+                if (n >= 80) {
+                    const estSalah = Math.max(2, Math.round(err / 4));
+                    return `Sekitar ${estSalah} kesalahan ringan (misal: ${n % 2 === 0 ? 'makhraj huruf mirip & panjang mad' : 'ghunnah & jeda ragu kelancaran'}). Masih sangat baik, cukup sedikit murajaah.`;
+                }
+                if (n >= 70) {
+                    const estSalah = Math.max(4, Math.round(err / 4));
+                    return `Sekitar ${estSalah} kesalahan sedang/ringan (${n % 3 === 0 ? 'perlu diingatkan guru pada kelancaran' : n % 3 === 1 ? 'beberapa makhraj huruf belum tepat' : 'hukum tajwid mad/ikhfa sering kurang pas'}). Perlu penguatan.`;
+                }
+                if (n >= 60) {
+                    const estSalah = Math.max(6, Math.round(err / 4));
+                    return `Sekitar ${estSalah} kesalahan (sering tersendat pada kelancaran, makhraj tertukar, atau tajwid terlewat). Membutuhkan murajaah rutin di rumah.`;
+                }
+                if (n >= 40) {
+                    return `Lebih dari 8 kesalahan pada kelancaran, makhraj, dan tajwid. Bacaan/hafalan belum mandiri, perlu talaqqi & bimbingan intensif guru.`;
+                }
+                return `Belum hafal / belum mampu membaca secara mandiri. Perlu pengenalan ulang makhraj huruf hijaiyah & dasar tajwid secara bertahap.`;
+            };
+
             const items = [];
             for (let n = 100; n >= 0; n--) {
                 const pred = getPredikat(n);
                 if (fg !== 'Semua' && pred.grade !== fg) continue;
                 if (fa !== '' && n !== parseInt(fa, 10)) continue;
-                items.push(`<div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200/70"><span class="px-2 py-1 rounded-lg font-display font-bold text-xs shrink-0 min-w-[44px] text-center ${clsMap[pred.grade]}">${n}</span><div class="min-w-0"><span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Grade ${pred.grade}</span><p class="text-[11px] text-slate-600 leading-snug">Potongan ${100 - n} poin dari nilai sempurna.</p></div></div>`);
+                items.push(`<div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200/70"><span class="px-2 py-1 rounded-lg font-display font-bold text-xs shrink-0 min-w-[44px] text-center ${clsMap[pred.grade]}">${n}</span><div class="min-w-0"><div class="flex items-center gap-1.5"><span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Grade ${pred.grade}</span><span class="text-[10px] text-slate-400">• -${100 - n} poin</span></div><p class="text-[11px] text-slate-700 leading-snug mt-0.5">${getDetailPenjelasan(n)}</p></div></div>`);
             }
             el.innerHTML = items.length ? items.join('') : `<p class="col-span-full text-center text-slate-400 text-xs py-6">Tidak ada angka yang cocok.</p>`;
         }
